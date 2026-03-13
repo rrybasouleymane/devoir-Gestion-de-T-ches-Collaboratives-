@@ -1,0 +1,93 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ action }} une tâche{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h4 class="mb-0">
+                    {% if action == 'Créer' %}
+                        Nouvelle tâche dans: {{ projet.titre }}
+                    {% else %}
+                        Modifier: {{ tache.titre }}
+                    {% endif %}
+                </h4>
+            </div>
+            <div class="card-body">
+                {% if erreur %}
+                    <div class="alert alert-danger">{{ erreur }}</div>
+                {% endif %}
+
+                <form method="post">
+                    {% csrf_token %}
+
+                    <div class="mb-3">
+                        <label for="titre" class="form-label">Titre de la tâche *</label>
+                        <input type="text" name="titre" id="titre" class="form-control"
+                               value="{{ tache.titre|default:'' }}" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="description" class="form-label">Description *</label>
+                        <textarea name="description" id="description" class="form-control"
+                                  rows="4" required>{{ tache.description|default:'' }}</textarea>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="assignee_a" class="form-label">Assigner à</label>
+                        <select name="assignee_a" id="assignee_a" class="form-select">
+                            <option value="">Non assigné</option>
+                            {% for membre in membres %}
+                                <option value="{{ membre.id }}"
+                                    {% if tache.assignee_a.id == membre.id %}selected{% endif %}>
+                                    {{ membre.get_full_name|default:membre.username }}
+                                    ({{ membre.get_type_utilisateur_display }})
+                                </option>
+                            {% endfor %}
+                        </select>
+                        {% if user.est_etudiant %}
+                            <small class="text-muted">Note: En tant qu'étudiant, vous ne pouvez pas assigner à un professeur.</small>
+                        {% endif %}
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="date_limite" class="form-label">Date limite *</label>
+                        <input type="datetime-local" name="date_limite" id="date_limite"
+                               class="form-control"
+                               value="{{ tache.date_limite|date:'Y-m-d\TH:i'|default:'' }}" required>
+                    </div>
+
+                    {% if action == 'Modifier' %}
+                    <div class="mb-3">
+                        <label for="statut" class="form-label">Statut</label>
+                        <select name="statut" id="statut" class="form-select">
+                            <option value="A_FAIRE" {% if tache.statut == 'A_FAIRE' %}selected{% endif %}>
+                                À faire
+                            </option>
+                            <option value="EN_COURS" {% if tache.statut == 'EN_COURS' %}selected{% endif %}>
+                                En cours
+                            </option>
+                            <option value="TERMINE" {% if tache.statut == 'TERMINE' %}selected{% endif %}>
+                                Terminé
+                            </option>
+                        </select>
+                    </div>
+                    {% endif %}
+
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-primary">
+                            {{ action }} la tâche
+                        </button>
+                        <a href="{% if projet %}{% url 'detail_projet' projet.id %}{% else %}{% url 'detail_tache' tache.id %}{% endif %}"
+                           class="btn btn-secondary">
+                            Annuler
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

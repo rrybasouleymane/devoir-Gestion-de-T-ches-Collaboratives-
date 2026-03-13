@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+
+{% block title %}Supprimer {{ projet.titre }}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card border-danger">
+            <div class="card-header bg-danger text-white">
+                <h4 class="mb-0">Confirmer la suppression</h4>
+            </div>
+            <div class="card-body">
+                <p class="lead">
+                    Êtes-vous sûr de vouloir supprimer le projet 
+                    <strong>"{{ projet.titre }}"</strong> ?
+                </p>
+                <p class="text-danger">
+                    Cette action est irréversible. Toutes les tâches associées seront également supprimées.
+                </p>
+                
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-danger">
+                            Oui, supprimer définitivement
+                        </button>
+                        <a href="{% url 'detail_projet' projet.id %}" class="btn btn-secondary">
+                            Non, retourner au projet
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

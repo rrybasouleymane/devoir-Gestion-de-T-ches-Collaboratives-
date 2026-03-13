@@ -1,0 +1,90 @@
+{% extends 'base.html' %}
+
+{% block title %}Toutes les tâches{% endblock %}
+
+{% block content %}
+<h1 class="mb-4">Toutes les tâches</h1>
+
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-body">
+                <form method="get" class="row g-3">
+                    <div class="col-md-4">
+                        <label for="projet" class="form-label">Filtrer par projet</label>
+                        <select name="projet" id="projet" class="form-select">
+                            <option value="">Tous les projets</option>
+                            {% for projet in user.projets.all %}
+                                <option value="{{ projet.id }}">{{ projet.titre }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label for="statut" class="form-label">Filtrer par statut</label>
+                        <select name="statut" id="statut" class="form-select">
+                            <option value="">Tous les statuts</option>
+                            <option value="A_FAIRE">À faire</option>
+                            <option value="EN_COURS">En cours</option>
+                            <option value="TERMINE">Terminé</option>
+                        </select>
+                    </div>
+                    <div class="col-md-4 d-flex align-items-end">
+                        <button type="submit" class="btn btn-primary w-100">
+                            <i class="bi bi-funnel"></i> Filtrer
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    {% for tache in taches %}
+        <div class="col-md-6 mb-3">
+            <div class="card {% if tache.est_en_retard %}border-danger{% endif %}">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <h5 class="card-title">{{ tache.titre }}</h5>
+                        <span class="badge 
+                            {% if tache.statut == 'A_FAIRE' %}bg-warning
+                            {% elif tache.statut == 'EN_COURS' %}bg-info
+                            {% else %}bg-success{% endif %}">
+                            {{ tache.get_statut_display }}
+                        </span>
+                    </div>
+                    <h6 class="card-subtitle mb-2 text-muted">
+                        Projet: {{ tache.projet.titre }}
+                    </h6>
+                    <p class="card-text">{{ tache.description|truncatewords:20 }}</p>
+                    
+                    <div class="mb-2">
+                        <small class="text-muted">
+                            <i class="bi bi-person"></i> Assigné à: 
+                            {{ tache.assignee_a.get_full_name|default:"Non assigné" }}
+                        </small>
+                    </div>
+                    <div class="mb-2">
+                        <small class="text-muted">
+                            <i class="bi bi-calendar"></i> Limite: {{ tache.date_limite|date:"d/m/Y H:i" }}
+                        </small>
+                        {% if tache.est_en_retard %}
+                            <span class="badge bg-danger">En retard</span>
+                        {% endif %}
+                    </div>
+                    
+                    <a href="{% url 'detail_tache' tache.id %}" class="btn btn-primary btn-sm">
+                        Voir détails
+                    </a>
+                </div>
+            </div>
+        </div>
+    {% empty %}
+        <div class="col-12">
+            <div class="alert alert-info">
+                Aucune tâche trouvée.
+            </div>
+        </div>
+    {% endfor %}
+</div>
+{% endblock %}

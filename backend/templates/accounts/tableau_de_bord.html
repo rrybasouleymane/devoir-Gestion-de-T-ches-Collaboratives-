@@ -1,0 +1,201 @@
+{% extends 'base.html' %}
+
+{% block title %}Tableau de bord - ESMT Tache{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1>
+        <i class="bi bi-speedometer2"></i> Tableau de bord
+    </h1>
+    <a href="{% url 'creer_projet' %}" class="btn btn-success">
+        <i class="bi bi-plus-circle"></i> Nouveau projet
+    </a>
+</div>
+
+<!-- Statistiques -->
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="card text-white bg-primary">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="card-title">Total projets</h6>
+                        <h2 class="mb-0">{{ projets.count }}</h2>
+                    </div>
+                    <i class="bi bi-folder display-4"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3">
+        <div class="card text-white bg-warning">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="card-title">À faire</h6>
+                        <h2 class="mb-0">{{ stats.a_faire }}</h2>
+                    </div>
+                    <i class="bi bi-hourglass-split display-4"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3">
+        <div class="card text-white bg-info">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="card-title">En cours</h6>
+                        <h2 class="mb-0">{{ stats.en_cours }}</h2>
+                    </div>
+                    <i class="bi bi-arrow-repeat display-4"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3">
+        <div class="card text-white bg-success">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="card-title">Terminées</h6>
+                        <h2 class="mb-0">{{ stats.terminees }}</h2>
+                    </div>
+                    <i class="bi bi-check-circle display-4"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <!-- Mes projets -->
+    <div class="col-md-6">
+        <div class="card shadow mb-4">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0">
+                    <i class="bi bi-folder"></i> Mes projets
+                </h5>
+            </div>
+            <div class="card-body">
+                {% if projets %}
+                    <div class="list-group">
+                        {% for projet in projets %}
+                            <a href="{% url 'detail_projet' projet.id %}" 
+                               class="list-group-item list-group-item-action">
+                                <div class="d-flex w-100 justify-content-between">
+                                    <h6 class="mb-1">{{ projet.titre }}</h6>
+                                    <small>
+                                        {{ projet.taches.count }} tâche(s)
+                                    </small>
+                                </div>
+                                <div class="progress mt-2" style="height: 5px;">
+                                    <div class="progress-bar bg-success" 
+                                         style="width: {{ projet.progression }}%">
+                                    </div>
+                                </div>
+                            </a>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <p class="text-muted mb-0">
+                        Vous n'avez pas encore de projet.
+                        <a href="{% url 'creer_projet' %}">Créez-en un !</a>
+                    </p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <!-- Mes tâches récentes -->
+    <div class="col-md-6">
+        <div class="card shadow mb-4">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0">
+                    <i class="bi bi-list-task"></i> Mes tâches récentes
+                </h5>
+            </div>
+            <div class="card-body">
+                {% if mes_taches %}
+                    <div class="list-group">
+                        {% for tache in mes_taches %}
+                            <div class="list-group-item">
+                                <div class="d-flex w-100 justify-content-between">
+                                    <div>
+                                        <h6 class="mb-1">{{ tache.titre }}</h6>
+                                        <small class="text-muted">
+                                            Projet: {{ tache.projet.titre }}
+                                        </small>
+                                    </div>
+                                    <div>
+                                        <span class="badge 
+                                            {% if tache.statut == 'A_FAIRE' %}bg-warning
+                                            {% elif tache.statut == 'EN_COURS' %}bg-info
+                                            {% else %}bg-success{% endif %}">
+                                            {{ tache.get_statut_display }}
+                                        </span>
+                                    </div>
+                                </div>
+                                <div class="mt-2">
+                                    {% if tache.est_en_retard %}
+                                        <span class="badge bg-danger">
+                                            <i class="bi bi-exclamation-triangle"></i> En retard
+                                        </span>
+                                    {% endif %}
+                                    <small class="text-muted">
+                                        <i class="bi bi-calendar"></i> 
+                                        Limite: {{ tache.date_limite|date:"d/m/Y H:i" }}
+                                    </small>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <p class="text-muted mb-0">
+                        Aucune tâche ne vous est assignée pour le moment.
+                    </p>
+
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Statistiques si professeur -->
+{% if user.est_professeur %}
+<div class="row">
+    <div class="col-12">
+        <div class="card shadow">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0">
+                    <i class="bi bi-graph-up"></i> Mes statistiques
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-3 text-center">
+                        <h3 class="text-primary">{{ stats.total|default:"0" }}</h3>
+                        <p class="text-muted">Total tâches</p>
+                    </div>
+                    <div class="col-md-3 text-center">
+                        <h3 class="text-success">{{ stats.terminees|default:"0" }}</h3>
+                        <p class="text-muted">Terminées</p>
+                    </div>
+                    <div class="col-md-3 text-center">
+                        <h3 class="text-info">{{ stats.taux_achevement|default:"0" }}%</h3>
+                        <p class="text-muted">Taux d'achèvement</p>
+                    </div>
+                    <div class="col-md-3 text-center">
+                        <h3 class="text-warning">{{ stats.en_retard|default:"0" }}</h3>
+                        <p class="text-muted">En retard</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

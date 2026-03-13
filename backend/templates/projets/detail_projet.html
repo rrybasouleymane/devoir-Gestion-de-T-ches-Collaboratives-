@@ -1,0 +1,127 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ projet.titre }}{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1>{{ projet.titre }}</h1>
+    <div>
+        {% if est_createur %}
+            <a href="{% url 'modifier_projet' projet.id %}" class="btn btn-warning">
+                <i class="bi bi-pencil"></i> Modifier
+            </a>
+            <a href="{% url 'supprimer_projet' projet.id %}" class="btn btn-danger">
+                <i class="bi bi-trash"></i> Supprimer
+            </a>
+        {% endif %}
+    </div>
+</div>
+
+<div class="row mb-4">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0">Description</h5>
+            </div>
+            <div class="card-body">
+                <p>{{ projet.description|linebreaks }}</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0">Informations</h5>
+            </div>
+            <div class="card-body">
+                <p><strong>Créé par :</strong> {{ projet.cree_par.get_full_name }}</p>
+                <p><strong>Créé le :</strong> {{ projet.date_creation|date:"d/m/Y" }}</p>
+                <p><strong>Membres :</strong> {{ projet.membres.count }}</p>
+                <p><strong>Tâches :</strong> {{ taches.count }}</p>
+                
+                <div class="progress mt-3" style="height: 20px;">
+                    <div class="progress-bar bg-success" 
+                         style="width: {{ projet.progression }}%">
+                        {{ projet.progression }}%
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% if est_createur %}
+<div class="card mb-4">
+    <div class="card-header bg-primary text-white">
+        <h5 class="mb-0">Ajouter un membre</h5>
+    </div>
+    <div class="card-body">
+        <form method="post" action="{% url 'ajouter_membre' projet.id %}" class="row g-3">
+            {% csrf_token %}
+            <div class="col-auto flex-grow-1">
+                <input type="email" name="email" class="form-control" 
+                       placeholder="Email du membre" required>
+            </div>
+            <div class="col-auto">
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-person-plus"></i> Ajouter
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endif %}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>Tâches du projet</h2>
+    <a href="{% url 'creer_tache' projet.id %}" class="btn btn-success">
+        <i class="bi bi-plus-circle"></i> Nouvelle tâche
+    </a>
+</div>
+
+<div class="row">
+    {% for tache in taches %}
+        <div class="col-md-6 mb-3">
+            <div class="card {% if tache.est_en_retard %}border-danger{% endif %}">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <h5 class="card-title">{{ tache.titre }}</h5>
+                        <span class="badge {% if tache.statut == 'A_FAIRE' %}bg-warning
+                                         {% elif tache.statut == 'EN_COURS' %}bg-info
+                                         {% else %}bg-success{% endif %}">
+                            {{ tache.get_statut_display }}
+                        </span>
+                    </div>
+                    <p class="card-text">{{ tache.description|truncatewords:15 }}</p>
+                    
+                    <div class="mb-2">
+                        <small class="text-muted">
+                            <i class="bi bi-person"></i> Assigné à: 
+                            {{ tache.assignee_a.get_full_name|default:"Non assigné" }}
+                        </small>
+                    </div>
+                    <div class="mb-2">
+                        <small class="text-muted">
+                            <i class="bi bi-calendar"></i> Limite: {{ tache.date_limite|date:"d/m/Y H:i" }}
+                        </small>
+                        {% if tache.est_en_retard %}
+                            <span class="badge bg-danger">En retard</span>
+                        {% endif %}
+                    </div>
+                    
+                    <a href="{% url 'detail_tache' tache.id %}" class="btn btn-primary btn-sm">
+                        Voir
+                    </a>
+                </div>
+            </div>
+        </div>
+    {% empty %}
+        <div class="col-12">
+            <div class="alert alert-info">
+                Aucune tâche dans ce projet. 
+                <a href="{% url 'creer_tache' projet.id %}">Créez la première tâche !</a>
+            </div>
+        </div>
+    {% endfor %}
+</div>
+{% endblock %}

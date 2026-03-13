@@ -1,0 +1,160 @@
+{% extends 'base.html' %}
+
+{% block title %}Inscription - ESMT Tache{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card shadow">
+            <div class="card-header bg-primary text-white">
+                <h4 class="mb-0">
+                    <i class="bi bi-person-plus"></i> Inscription
+                </h4>
+            </div>
+            <div class="card-body">
+                <form method="post" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    
+                    {% if formulaire.non_field_errors %}
+                        <div class="alert alert-danger">
+                            {{ formulaire.non_field_errors }}
+                        </div>
+                    {% endif %}
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="{{ formulaire.username.id_for_label }}" class="form-label">
+                                Nom d'utilisateur *
+                            </label>
+                            {{ formulaire.username }}
+                            {% if formulaire.username.errors %}
+                                <div class="text-danger">{{ formulaire.username.errors }}</div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="col-md-6 mb-3">
+                            <label for="{{ formulaire.email.id_for_label }}" class="form-label">
+                                Email *
+                            </label>
+                            {{ formulaire.email }}
+                            {% if formulaire.email.errors %}
+                                <div class="text-danger">{{ formulaire.email.errors }}</div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="{{ formulaire.first_name.id_for_label }}" class="form-label">
+                                Prénom *
+                            </label>
+                            {{ formulaire.first_name }}
+                            {% if formulaire.first_name.errors %}
+                                <div class="text-danger">{{ formulaire.first_name.errors }}</div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="col-md-6 mb-3">
+                            <label for="{{ formulaire.last_name.id_for_label }}" class="form-label">
+                                Nom *
+                            </label>
+                            {{ formulaire.last_name }}
+                            {% if formulaire.last_name.errors %}
+                                <div class="text-danger">{{ formulaire.last_name.errors }}</div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="{{ formulaire.type_utilisateur.id_for_label }}" class="form-label">
+                                Type d'utilisateur *
+                            </label>
+                            {{ formulaire.type_utilisateur }}
+                            {% if formulaire.type_utilisateur.errors %}
+                                <div class="text-danger">{{ formulaire.type_utilisateur.errors }}</div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="col-md-6 mb-3">
+                            <label for="{{ formulaire.telephone.id_for_label }}" class="form-label">
+                                Téléphone
+                            </label>
+                            {{ formulaire.telephone }}
+                            {% if formulaire.telephone.errors %}
+                                <div class="text-danger">{{ formulaire.telephone.errors }}</div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    
+                    <!-- ===== CHAMP BIOGRAPHIE AJOUTÉ ICI ===== -->
+                    <div class="mb-3">
+                        <label for="{{ formulaire.bio.id_for_label }}" class="form-label">
+                            <i class="bi bi-person-lines-fill"></i> Biographie
+                        </label>
+                        {% if formulaire.bio %}
+                            {{ formulaire.bio }}
+                        {% else %}
+                            <textarea name="bio" id="id_bio" class="form-control" rows="4"
+                                      placeholder="Parlez un peu de vous, vos compétences, votre parcours...">{{ formulaire.bio.value|default:'' }}</textarea>
+                        {% endif %}
+                        {% if formulaire.bio.errors %}
+                            <div class="text-danger">{{ formulaire.bio.errors }}</div>
+                        {% endif %}
+                        <div class="form-text">
+                            Parlez un peu de vous, vos compétences, votre parcours, etc. (optionnel)
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="{{ formulaire.avatar.id_for_label }}" class="form-label">
+                            <i class="bi bi-camera"></i> Avatar
+                        </label>
+                        {{ formulaire.avatar }}
+                        {% if formulaire.avatar.errors %}
+                            <div class="text-danger">{{ formulaire.avatar.errors }}</div>
+                        {% endif %}
+                        <div class="form-text">
+                            Photo de profil (optionnel)
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="{{ formulaire.password1.id_for_label }}" class="form-label">
+                                <i class="bi bi-lock"></i> Mot de passe *
+                            </label>
+                            {{ formulaire.password1 }}
+                            {% if formulaire.password1.errors %}
+                                <div class="text-danger">{{ formulaire.password1.errors }}</div>
+                            {% endif %}
+                            <div class="form-text">
+                                Le mot de passe doit contenir au moins 8 caractères.
+                            </div>
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+                            <label for="{{ formulaire.password2.id_for_label }}" class="form-label">
+                                <i class="bi bi-lock-fill"></i> Confirmer le mot de passe *
+                            </label>
+                            {{ formulaire.password2 }}
+                            {% if formulaire.password2.errors %}
+                                <div class="text-danger">{{ formulaire.password2.errors }}</div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-check-circle"></i> S'inscrire
+                        </button>
+                    </div>
+                </form>
+            </div>
+            <div class="card-footer text-center">
+                Déjà inscrit ? <a href="{% url 'connexion' %}">Connectez-vous</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

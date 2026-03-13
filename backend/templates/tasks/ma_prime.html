@@ -1,0 +1,250 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Ma Prime - ESMT Tasks{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <!-- ==================== EN-TÊTE ==================== -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <h1 class="display-5">
+                <i class="bi bi-trophy"></i>
+                {% if prime.eligible %}
+                    🎉 Félicitations {{ professeur.get_full_name }} !
+                {% else %}
+                    Suivi de ma prime - {{ professeur.get_full_name }}
+                {% endif %}
+            </h1>
+            <p class="lead">Année {{ annee }}</p>
+        </div>
+    </div>
+
+    <!-- ==================== SÉLECTEUR D'ANNÉE ==================== -->
+    <div class="row mb-4">
+        <div class="col-md-4">
+            <form method="get" class="d-flex">
+                <select name="annee" class="form-select me-2">
+                    {% for a in annees %}
+                        <option value="{{ a }}" {% if a == annee %}selected{% endif %}>
+                            {{ a }}
+                        </option>
+                    {% endfor %}
+                </select>
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-search"></i> Voir
+                </button>
+            </form>
+        </div>
+        <div class="col-md-8 text-end">
+            <a href="{% url 'tableau_de_bord' %}" class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-left"></i> Retour
+            </a>
+        </div>
+    </div>
+
+    <!-- ==================== CARTE PRINCIPALE DE LA PRIME ==================== -->
+    <div class="row mb-4">
+        <div class="col-md-6">
+            <div class="card text-white
+                {% if prime.montant == 100000 %}bg-success
+                {% elif prime.montant == 30000 %}bg-primary
+                {% else %}bg-secondary{% endif %}">
+                <div class="card-body text-center">
+                    <h5 class="card-title">Prime {{ annee }}</h5>
+                    <p class="display-3">{{ prime.montant }} FCFA</p>
+                    <p class="lead">{{ prime.niveau }}</p>
+                    <p>{{ prime.message }}</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0">Statistiques détaillées {{ annee }}</h5>
+                </div>
+                <div class="card-body">
+                    <table class="table table-borderless">
+                        <tr>
+                            <th>👤 Professeur :</th>
+                            <td class="text-end"><strong>{{ professeur.get_full_name }}</strong></td>
+                        </tr>
+                        <tr>
+                            <th>📅 Année :</th>
+                            <td class="text-end"><strong>{{ annee }}</strong></td>
+                        </tr>
+                        <tr>
+                            <th>📊 Total tâches :</th>
+                            <td class="text-end">{{ statistiques.total_taches }}</td>
+                        </tr>
+                        <tr>
+                            <th>✅ Tâches terminées :</th>
+                            <td class="text-end">{{ statistiques.taches_terminees }}</td>
+                        </tr>
+                        <tr>
+                            <th>⏱️ Dans les délais :</th>
+                            <td class="text-end text-success">{{ statistiques.taches_dans_delais }}</td>
+                        </tr>
+                        <tr>
+                            <th>⚠️ En retard :</th>
+                            <td class="text-end text-danger">{{ statistiques.taches_en_retard }}</td>
+                        </tr>
+                        <tr class="table-active">
+                            <th>📈 Taux de réussite :</th>
+                            <td class="text-end">
+                                <strong>{{ statistiques.taux_delais }}%</strong>
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>💰 Prime :</th>
+                            <td class="text-end">
+                                {% if prime.eligible %}
+                                    <span class="badge bg-success">{{ prime.montant }} FCFA</span>
+                                {% else %}
+                                    <span class="badge bg-secondary">0 FCFA</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== BARRE DE PROGRESSION ==================== -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">Progression vers la prime</h5>
+                </div>
+                <div class="card-body">
+                    <div class="progress mb-3" style="height: 30px;">
+                        <div class="progress-bar
+                            {% if statistiques.taux_delais >= 100 %}bg-success
+                            {% elif statistiques.taux_delais >= 90 %}bg-primary
+                            {% else %}bg-warning{% endif %}"
+                            style="width: {{ statistiques.taux_delais }}%">
+                            {{ statistiques.taux_delais }}%
+                        </div>
+                    </div>
+
+                    <div class="row text-center mt-4">
+                        <div class="col-md-6">
+                            <div class="p-3 border rounded
+                                {% if statistiques.taux_delais >= 90 %}bg-success text-white{% endif %}">
+                                <h4>90%</h4>
+                                <p>30 000 FCFA</p>
+                                {% if statistiques.taux_delais >= 90 %}
+                                    <i class="bi bi-check-circle-fill"></i> Atteint
+                                {% else %}
+                                    <small>Manque: {{ 90|add:statistiques.taux_delais|add:"-90" }}%</small>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="p-3 border rounded
+                                {% if statistiques.taux_delais >= 100 %}bg-success text-white{% endif %}">
+                                <h4>100%</h4>
+                                <p>100 000 FCFA</p>
+                                {% if statistiques.taux_delais >= 100 %}
+                                    <i class="bi bi-check-circle-fill"></i> Atteint
+                                {% else %}
+                                    <small>Manque: {{ 100|add:statistiques.taux_delais|add:"-100" }}%</small>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== TÂCHES EN RETARD ==================== -->
+    {% if taches_retard %}
+    <div class="row">
+        <div class="col-12">
+            <div class="card border-danger">
+                <div class="card-header bg-danger text-white">
+                    <h5 class="mb-0">
+                        <i class="bi bi-exclamation-triangle"></i>
+                        Tâches terminées en retard ({{ statistiques.taches_en_retard }})
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-sm">
+                            <thead>
+                                <tr>
+                                    <th>Tâche</th>
+                                    <th>Projet</th>
+                                    <th>Date limite</th>
+                                    <th>Date fin</th>
+                                    <th>Retard</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for tache in taches_retard %}
+                                <tr>
+                                    <td>{{ tache.titre }}</td>
+                                    <td>{{ tache.projet.titre }}</td>
+                                    <td>{{ tache.date_limite|date:"d/m/Y H:i" }}</td>
+                                    <td>{{ tache.date_fin|date:"d/m/Y H:i" }}</td>
+                                    <td class="text-danger">
+                                        {{ tache.date_fin|timesince:tache.date_limite }}
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- ==================== STATISTIQUES MENSUELLES ==================== -->
+    {% if stats_mensuelles %}
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">Performance mensuelle {{ annee }}</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        {% for stats in stats_mensuelles %}
+                        <div class="col-md-3 col-sm-6 mb-3">
+                            <div class="card text-center">
+                                <div class="card-body">
+                                    <h6>{{ stats.mois|slice:":3" }}</h6>
+                                    <p class="mb-0">{{ stats.mois }}</p>
+                                    <p class="h4">{{ stats.terminees }}/{{ stats.total }}</p>
+                                    <small>tâches</small>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- ==================== MESSAGE D'INFORMATION ==================== -->
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="alert alert-info text-center">
+                <i class="bi bi-info-circle"></i>
+                Les primes sont calculées automatiquement chaque année.
+                Pour obtenir une prime, vous devez terminer au moins 90% de vos tâches dans les délais.
+                <br>
+                <strong>30 000 FCFA pour ≥90% | 100 000 FCFA pour 100%</strong>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

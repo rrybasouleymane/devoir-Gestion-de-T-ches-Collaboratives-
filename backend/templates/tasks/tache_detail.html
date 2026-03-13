@@ -1,0 +1,116 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ tache.titre }}{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8">
+        <div class="card mb-4">
+            <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+                <h4 class="mb-0">{{ tache.titre }}</h4>
+                <span class="badge 
+                    {% if tache.statut == 'A_FAIRE' %}bg-warning
+                    {% elif tache.statut == 'EN_COURS' %}bg-info
+                    {% else %}bg-success{% endif %} fs-6">
+                    {{ tache.get_statut_display }}
+                </span>
+            </div>
+            <div class="card-body">
+                <h5>Description</h5>
+                <p>{{ tache.description|linebreaks }}</p>
+                
+                <hr>
+                
+                <div class="row">
+                    <div class="col-md-6">
+                        <p><strong>Projet:</strong> 
+                            <a href="{% url 'detail_projet' tache.projet.id %}">
+                                {{ tache.projet.titre }}
+                            </a>
+                        </p>
+                        <p><strong>Assigné à:</strong> 
+                            {{ tache.assignee_a.get_full_name|default:"Non assigné" }}
+                        </p>
+                        <p><strong>Créé par:</strong> 
+                            {{ tache.cree_par.get_full_name }}
+                        </p>
+                    </div>
+                    <div class="col-md-6">
+                        <p><strong>Date limite:</strong> 
+                            {{ tache.date_limite|date:"d/m/Y H:i" }}
+                        </p>
+                        <p><strong>Date de création:</strong> 
+                            {{ tache.date_creation|date:"d/m/Y H:i" }}
+                        </p>
+                        {% if tache.date_fin %}
+                            <p><strong>Terminée le:</strong> 
+                                {{ tache.date_fin|date:"d/m/Y H:i" }}
+                            </p>
+                        {% endif %}
+                        {% if tache.est_en_retard %}
+                            <p class="text-danger">
+                                <i class="bi bi-exclamation-triangle"></i> 
+                                Cette tâche est en retard
+                            </p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        {% if peut_modifier %}
+            <div class="card mb-4">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0">Actions</h5>
+                </div>
+                <div class="card-body">
+                    <form method="post" action="{% url 'changer_statut' tache.id %}">
+                        {% csrf_token %}
+                        <div class="mb-3">
+                            <label for="statut" class="form-label">Changer le statut</label>
+                            <select name="statut" id="statut" class="form-select">
+                                <option value="A_FAIRE" {% if tache.statut == 'A_FAIRE' %}selected{% endif %}>
+                                    À faire
+                                </option>
+                                <option value="EN_COURS" {% if tache.statut == 'EN_COURS' %}selected{% endif %}>
+                                    En cours
+                                </option>
+                                <option value="TERMINE" {% if tache.statut == 'TERMINE' %}selected{% endif %}>
+                                    Terminé
+                                </option>
+                            </select>
+                        </div>
+                        <button type="submit" class="btn btn-success w-100 mb-2">
+                            Mettre à jour
+                        </button>
+                    </form>
+                    
+                    <a href="{% url 'modifier_tache' tache.id %}" class="btn btn-warning w-100 mb-2">
+                        <i class="bi bi-pencil"></i> Modifier
+                    </a>
+                </div>
+            </div>
+        {% endif %}
+        
+        <div class="card">
+            <div class="card-header bg-info text-white">
+                <h5 class="mb-0">Informations</h5>
+            </div>
+            <div class="card-body">
+                <p><strong>Progression du projet:</strong></p>
+                <div class="progress mb-3">
+                    <div class="progress-bar bg-success" 
+                         style="width: {{ tache.projet.progression }}%">
+                        {{ tache.projet.progression }}%
+                    </div>
+                </div>
+                
+                <p><strong>Membres du projet:</strong> {{ tache.projet.membres.count }}</p>
+                <p><strong>Total tâches:</strong> {{ tache.projet.nombre_taches }}</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
